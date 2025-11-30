@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MemAppender.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">assign251_2</a> &gt; <a href="index.source.html" class="el_package">assign251_2</a> &gt; <span class="el_source">MemAppender.java</span></div><h1>MemAppender.java</h1><pre class="source lang-java linenums">package assign251_2;
+
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+
+public class MemAppender {
+    private static MemAppender instance;
+    private final List&lt;Object&gt; events;
+    private final int maxSize;
+<span class="fc" id="L11">    private long discardedLogCount = 0;</span>
+    private Object layout;
+    
+<span class="fc" id="L14">    private MemAppender(List&lt;Object&gt; eventList, int maxSize, Object layout) {</span>
+<span class="pc bpc" id="L15" title="1 of 2 branches missed.">        if (eventList == null) {</span>
+<span class="nc" id="L16">            this.events = new ArrayList&lt;&gt;();</span>
+        } else {
+<span class="fc" id="L18">            this.events = eventList;</span>
+        }
+<span class="fc" id="L20">        this.maxSize = maxSize;</span>
+<span class="fc" id="L21">        this.layout = layout;</span>
+<span class="fc" id="L22">    }</span>
+    
+    public static synchronized MemAppender getInstance(List&lt;Object&gt; eventList, 
+                                                      int maxSize, 
+                                                      Object layout) {
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        if (instance == null) {</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">            if (maxSize &lt;= 0) {</span>
+<span class="nc" id="L29">                throw new IllegalArgumentException(&quot;maxSize must be positive&quot;);</span>
+            }
+<span class="fc" id="L31">            instance = new MemAppender(eventList, maxSize, layout);</span>
+        }
+<span class="fc" id="L33">        return instance;</span>
+    }
+    
+    public static synchronized void resetInstance() {
+<span class="fc" id="L37">        instance = null;</span>
+<span class="fc" id="L38">    }</span>
+    
+    public void append(Object event) {
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if (event == null) {</span>
+<span class="nc" id="L42">            throw new IllegalArgumentException(&quot;Event cannot be null&quot;);</span>
+        }
+        
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (events.size() &gt;= maxSize) {</span>
+<span class="fc" id="L46">            events.remove(0);</span>
+<span class="fc" id="L47">            discardedLogCount++;</span>
+        }
+<span class="fc" id="L49">        events.add(event);</span>
+<span class="fc" id="L50">    }</span>
+    
+    public List&lt;Object&gt; getCurrentLogs() {
+<span class="fc" id="L53">        return Collections.unmodifiableList(events);</span>
+    }
+    
+    public List&lt;String&gt; getEventStrings() {
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (layout == null) {</span>
+<span class="nc" id="L58">            throw new IllegalStateException(&quot;Layout is not set&quot;);</span>
+        }
+        
+<span class="nc" id="L61">        List&lt;String&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L62">        VelocityLayout velocityLayout = (VelocityLayout) layout;</span>
+        
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        for (Object event : events) {</span>
+<span class="nc" id="L65">            result.add(velocityLayout.format(event));</span>
+<span class="nc" id="L66">        }</span>
+<span class="nc" id="L67">        return Collections.unmodifiableList(result);</span>
+    }
+    
+    public void printLogs() {
+<span class="nc" id="L71">        List&lt;String&gt; eventStrings = getEventStrings();</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        for (String log : eventStrings) {</span>
+<span class="nc" id="L73">            System.out.println(log);</span>
+<span class="nc" id="L74">        }</span>
+<span class="nc" id="L75">        events.clear();</span>
+<span class="nc" id="L76">    }</span>
+   
+    public long getDiscardedLogCount() {
+<span class="fc" id="L79">        return discardedLogCount;</span>
+    }
+    
+    public void setLayout(Object layout) {
+<span class="nc" id="L83">        this.layout = layout;</span>
+<span class="nc" id="L84">    }</span>
+    
+    public int getMaxSize() {
+<span class="nc" id="L87">        return maxSize;</span>
+    }
+    
+    public int getCurrentSize() {
+<span class="nc" id="L91">        return events.size();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>
